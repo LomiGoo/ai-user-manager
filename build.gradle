@@ -17,6 +17,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('processResources') {
+    inputs.property('appVersion', project.version)
     filesMatching('app-version.properties') {
         expand(appVersion: project.version)
     }
@@ -47,7 +48,7 @@ tasks.named('jar') {
     }
 }
 
-tasks.register('stageWindowsApp', Copy) {
+tasks.register('stageWindowsApp', Sync) {
     dependsOn tasks.named('jar')
     into layout.buildDirectory.dir('windows-input')
     from(tasks.named('jar'))
@@ -76,6 +77,7 @@ tasks.register('packageWindows', Exec) {
                 '--win-console',
                 '--win-menu',
                 '--win-shortcut',
+                '--win-upgrade-uuid', 'bef98846-128a-36c5-b09a-57b8f9ef7831',
                 '--dest', outputDir.absolutePath
     }
 }
