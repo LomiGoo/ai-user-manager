@@ -41,12 +41,12 @@ class ApplicationLauncherTest {
         assertTrue(launcher.isAvailable(ApplicationLauncher.Target.VISUAL_STUDIO_CODE));
     }
 
-    @Test void accountEnvironmentIsAppliedOnlyToVisualStudioCode() {
+    @Test void accountEnvironmentIsAppliedToSelectedIde() {
         var account = new local.codex.tracker.config.AccountConfiguration("Work", temp.resolve(".codex-work"));
         Map<String, String> androidEnvironment = new HashMap<>(Map.of("CODEX_HOME", "existing-value", "PATH", "path"));
         ApplicationLauncher.configureAccountEnvironment(androidEnvironment,
                 ApplicationLauncher.Target.ANDROID_STUDIO, account);
-        assertTrue(androidEnvironment.get("CODEX_HOME").equals("existing-value"));
+        assertTrue(androidEnvironment.get("CODEX_HOME").equals(account.codexHome().toString()));
 
         Map<String, String> vscodeEnvironment = new HashMap<>(Map.of("PATH", "path"));
         ApplicationLauncher.configureAccountEnvironment(vscodeEnvironment,

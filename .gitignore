@@ -21,6 +21,7 @@ credentials/
 *.pfx
 *.jks
 *.keystore
+GITHUB_DRILL.md
 
 # Local databases, logs, and crash reports
 *.db

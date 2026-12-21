@@ -41,11 +41,9 @@ public final class ApplicationLauncher {
 
     static void configureAccountEnvironment(Map<String, String> childEnvironment, Target target,
                                             AccountConfiguration account) {
-        // Android Studio has no Codex account integration. Keep its inherited environment
-        // untouched so Codex account selection cannot leak into unrelated IDE processes.
-        if (target == Target.VISUAL_STUDIO_CODE) {
-            childEnvironment.put("CODEX_HOME", account.codexHome().toString());
-        }
+        // Both IDEs inherit this environment when they start; Codex uses it to select
+        // the account home. Keep the selected home scoped to the launched IDE process.
+        childEnvironment.put("CODEX_HOME", account.codexHome().toString());
     }
 
     private boolean isRunning(Path executable) {
