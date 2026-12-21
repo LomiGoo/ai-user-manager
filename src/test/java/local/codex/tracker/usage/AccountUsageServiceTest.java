@@ -24,8 +24,8 @@ class AccountUsageServiceTest {
     @Test void parsesAccountLimitsUsagePartialDataAndUpdateNotificationPerAccount() throws Exception {
         Path fake = fakeServer();
         try (var manager = new AppServerProcessManager(fake)) {
-            var p1 = manager.start(new AccountConfiguration("Main", temp.resolve("complete")));
-            var p2 = manager.start(new AccountConfiguration("Worker 1", temp.resolve("partial")));
+            var p1 = manager.start(new AccountConfiguration("Main", temp.resolve(".codex-complete")));
+            var p2 = manager.start(new AccountConfiguration("Worker 1", temp.resolve(".codex-partial")));
             try (var c1 = new CodexAppServerClient(p1); var c2 = new CodexAppServerClient(p2)) {
                 var main = new AccountUsageService(c1); var worker = new AccountUsageService(c2);
                 var account = main.readAccount();
@@ -59,7 +59,7 @@ class AccountUsageServiceTest {
         Path fake = fakeServer();
         for (String endpoint : new String[]{"account", "limits", "usage"}) {
             try (var manager = new AppServerProcessManager(fake)) {
-                var p = manager.start(new AccountConfiguration("failure", temp.resolve("fail-" + endpoint)));
+                var p = manager.start(new AccountConfiguration("failure", temp.resolve(".codex-fail-" + endpoint)));
                 try (var client = new CodexAppServerClient(p)) {
                     var service = new AccountUsageService(client);
                     if (endpoint.equals("account")) {
@@ -81,7 +81,7 @@ class AccountUsageServiceTest {
         Path fake = fakeServer();
         for (String mode : new String[]{"unsupported", "invalid"}) {
             try (var manager = new AppServerProcessManager(fake)) {
-                var process = manager.start(new AccountConfiguration("diagnostic", temp.resolve(mode)));
+                var process = manager.start(new AccountConfiguration("diagnostic", temp.resolve(".codex-" + mode)));
                 try (var client = new CodexAppServerClient(process)) {
                     var service = new AccountUsageService(client);
                     JsonRpcException error = assertThrows(JsonRpcException.class, service::readAccount);
@@ -95,7 +95,7 @@ class AccountUsageServiceTest {
 
     @Test void nullAccountIsReportedAsUnauthenticated() throws Exception {
         try (var manager = new AppServerProcessManager(fakeServer())) {
-            var process = manager.start(new AccountConfiguration("signed out", temp.resolve("partial")));
+            var process = manager.start(new AccountConfiguration("signed out", temp.resolve(".codex-partial")));
             try (var client = new CodexAppServerClient(process)) {
                 assertFalse(new AccountUsageService(client).readAccount().authenticated());
             }
@@ -104,7 +104,7 @@ class AccountUsageServiceTest {
 
     @Test void requestTimeoutHasAnIdentifiableDiagnostic() throws Exception {
         try (var manager = new AppServerProcessManager(fakeServer())) {
-            var process = manager.start(new AccountConfiguration("timeout", temp.resolve("timeout")));
+            var process = manager.start(new AccountConfiguration("timeout", temp.resolve(".codex-timeout")));
             try (var client = new CodexAppServerClient(process)) {
                 JsonRpcException error = assertThrows(JsonRpcException.class,
                         () -> client.rpc().request("noResponse", mapper.createObjectNode(), java.time.Duration.ofMillis(100)));
@@ -114,9 +114,9 @@ class AccountUsageServiceTest {
     }
 
     private Path fakeServer() throws Exception {
-        Path dir = Files.createDirectories(temp.resolve("fake")); Path ps = dir.resolve("server.ps1");
+        Path dir = Files.createDirectories(temp.resolve(".codex-fake")); Path ps = dir.resolve("server.ps1");
         Files.writeString(ps, """
-                $mode = [System.IO.Path]::GetFileName($env:CODEX_HOME.TrimEnd([char]92, [char]47))
+                $mode = [System.IO.Path]::GetFileName($env:CODEX_HOME.TrimEnd([char]92, [char]47)).Replace('.codex-', '')
                 while ($null -ne ($line = [Console]::ReadLine())) {
                   $m = $line | ConvertFrom-Json
                   if (($mode -eq 'timeout' -and $m.method -eq 'noResponse') -or ($mode -eq 'unsupported' -and $m.method -eq 'account/read')) {

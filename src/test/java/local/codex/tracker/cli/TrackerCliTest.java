@@ -24,8 +24,8 @@ class TrackerCliTest {
 
     @Test void startupShowsLoadingImmediatelyAndUpdatesRowsAsAccountsFinish() throws Exception {
         try (InteractiveCli cli = launch(List.of(
-                new AccountConfiguration("Main", temp.resolve("slow-main")),
-                new AccountConfiguration("Worker 1", temp.resolve("worker"))))) {
+                new AccountConfiguration("Main", temp.resolve(".codex-slow-main")),
+                new AccountConfiguration("Worker 1", temp.resolve(".codex-worker"))))) {
             assertTrue(cli.await("CODEX USAGE TRACKER", 3_000));
             assertTrue(cli.await("Worker 1", 3_000));
             assertTrue(cli.await("Main", 3_000));
@@ -49,8 +49,8 @@ class TrackerCliTest {
 
     @Test void failedAccountStillAppearsInTheSingleStartupRender() throws Exception {
         try (InteractiveCli cli = launch(List.of(
-                new AccountConfiguration("Main", temp.resolve("main")),
-                new AccountConfiguration("Worker", temp.resolve("fail-worker"))))) {
+                new AccountConfiguration("Main", temp.resolve(".codex-main")),
+                new AccountConfiguration("Worker", temp.resolve(".codex-fail-worker"))))) {
             assertTrue(cli.await("Main", 2_000));
             assertTrue(cli.await("Unavailable", 2_000));
             assertFalse(cli.output().contains("user@gmail.test"));
@@ -67,7 +67,7 @@ class TrackerCliTest {
     @Test void longAccountValuesRemainCompleteAndUsageColumnsStayAligned() throws Exception {
         String alias = "Main-account-with-a-deliberately-long-alias";
         String plan = "ProfessionalSubscriptionTierWithLongName";
-        try (InteractiveCli cli = launch(List.of(new AccountConfiguration(alias, temp.resolve("long-values"))))) {
+        try (InteractiveCli cli = launch(List.of(new AccountConfiguration(alias, temp.resolve(".codex-long-values"))))) {
             assertTrue(cli.await("Professional subscription tier with long name", 2_000));
             String dashboard = cli.output();
             assertTrue(dashboard.contains(alias), dashboard);
@@ -81,7 +81,7 @@ class TrackerCliTest {
     }
 
     @Test void initializationFailureLeavesAnUnavailableAccountRowWithoutStatusNoise() throws Exception {
-        try (InteractiveCli cli = launch(List.of(new AccountConfiguration("Broken", temp.resolve("init-fail"))))) {
+        try (InteractiveCli cli = launch(List.of(new AccountConfiguration("Broken", temp.resolve(".codex-init-fail"))))) {
             assertTrue(cli.await("Unavailable", 2_000));
             assertTrue(cli.count("CODEX USAGE TRACKER") >= 1);
             assertTrue(cli.output().contains("Broken"));
@@ -95,7 +95,7 @@ class TrackerCliTest {
     @Test void dashboardRendersAfterStartupBatchAndExitWorks() throws Exception {
         Path executable = fakeServer();
         var manager = new MultiAccountManager(new AppServerProcessManager(executable));
-        manager.addAll(List.of(new AccountConfiguration("Slow Account", temp.resolve("init-slow"))));
+        manager.addAll(List.of(new AccountConfiguration("Slow Account", temp.resolve(".codex-init-slow"))));
         try (var inputWriter = new PipedOutputStream(); var cliInput = new PipedInputStream(inputWriter)) {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             Thread cliThread = new Thread(() -> new TrackerCli(manager, new Scanner(cliInput), new PrintStream(bytes)).run());
@@ -160,7 +160,7 @@ class TrackerCliTest {
     }
 
     private Path fakeServer() throws Exception {
-        Path dir = Files.createDirectories(temp.resolve("fake-" + System.nanoTime()));
+        Path dir = Files.createDirectories(temp.resolve(".codex-fake-" + System.nanoTime()));
         Path ps = dir.resolve("server.ps1");
         Files.writeString(ps, """
                 $accountPath = $env:CODEX_HOME

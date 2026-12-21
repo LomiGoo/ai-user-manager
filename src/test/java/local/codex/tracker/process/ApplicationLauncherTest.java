@@ -5,6 +5,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -38,5 +39,18 @@ class ApplicationLauncherTest {
         Files.createFile(executable);
         ApplicationLauncher launcher = new ApplicationLauncher(Map.of("LOCALAPPDATA", local.toString()));
         assertTrue(launcher.isAvailable(ApplicationLauncher.Target.VISUAL_STUDIO_CODE));
+    }
+
+    @Test void accountEnvironmentIsAppliedOnlyToVisualStudioCode() {
+        var account = new local.codex.tracker.config.AccountConfiguration("Work", temp.resolve(".codex-work"));
+        Map<String, String> androidEnvironment = new HashMap<>(Map.of("CODEX_HOME", "existing-value", "PATH", "path"));
+        ApplicationLauncher.configureAccountEnvironment(androidEnvironment,
+                ApplicationLauncher.Target.ANDROID_STUDIO, account);
+        assertTrue(androidEnvironment.get("CODEX_HOME").equals("existing-value"));
+
+        Map<String, String> vscodeEnvironment = new HashMap<>(Map.of("PATH", "path"));
+        ApplicationLauncher.configureAccountEnvironment(vscodeEnvironment,
+                ApplicationLauncher.Target.VISUAL_STUDIO_CODE, account);
+        assertTrue(vscodeEnvironment.get("CODEX_HOME").equals(account.codexHome().toString()));
     }
 }

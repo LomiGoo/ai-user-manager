@@ -25,8 +25,8 @@ class CodexAppServerClientTest {
     void initializesAccountsIndependentlyMatchesResponsesAndHandlesBadInputAndExit() throws Exception {
         Path script = createFakeServer();
         try (AppServerProcessManager manager = new AppServerProcessManager(script)) {
-            AppServerProcess mainProcess = manager.start(new AccountConfiguration("Main", temporaryDirectory.resolve("main")));
-            AppServerProcess workerProcess = manager.start(new AccountConfiguration("Worker 1", temporaryDirectory.resolve("worker")));
+            AppServerProcess mainProcess = manager.start(new AccountConfiguration("Main", temporaryDirectory.resolve(".codex-main")));
+            AppServerProcess workerProcess = manager.start(new AccountConfiguration("Worker 1", temporaryDirectory.resolve(".codex-worker")));
             try (CodexAppServerClient main = new CodexAppServerClient(mainProcess);
                  CodexAppServerClient worker = new CodexAppServerClient(workerProcess)) {
                 CountDownLatch notifications = new CountDownLatch(2);
@@ -57,7 +57,7 @@ class CodexAppServerClientTest {
     }
 
     private Path createFakeServer() throws Exception {
-        Path directory = temporaryDirectory.resolve("fake codex");
+        Path directory = temporaryDirectory.resolve(".codex-fake codex");
         Files.createDirectories(directory);
         Path powershell = directory.resolve("fake-server.ps1");
         Files.writeString(powershell, """

@@ -16,5 +16,13 @@ public record AccountConfiguration(String alias, Path codexHome) {
             throw new IllegalArgumentException("Account alias must not be blank");
         }
         codexHome = codexHome.toAbsolutePath().normalize();
+        String directoryName = codexHome.getFileName() == null ? ""
+                : codexHome.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
+        if (!(directoryName.equals(".codex") || (directoryName.startsWith(".codex-")
+                && directoryName.length() > ".codex-".length()
+                && !directoryName.endsWith("-vscode-data")
+                && !directoryName.endsWith("-android-studio-data")))) {
+            throw new IllegalArgumentException("Account home must be a dedicated .codex or .codex-* directory.");
+        }
     }
 }

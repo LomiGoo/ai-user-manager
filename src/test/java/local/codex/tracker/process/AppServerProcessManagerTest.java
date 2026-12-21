@@ -16,13 +16,13 @@ class AppServerProcessManagerTest {
 
     @Test
     void launchesBothAccountsWithIndependentHomesAndStreams() throws Exception {
-        Path bin = temporaryDirectory.resolve("fake codex bin");
+        Path bin = temporaryDirectory.resolve(".codex-fake codex bin");
         Files.createDirectories(bin);
         Path script = bin.resolve("codex.cmd");
         Files.writeString(script, "@echo off\r\necho HOME=%CODEX_HOME%\r\n:readline\r\nset /p line=\r\nif \"%line%\"==\"STOP\" exit /b 0\r\necho OUT:%line%\r\necho ERR:%line% 1>&2\r\ngoto readline\r\n", StandardCharsets.UTF_8);
         try (AppServerProcessManager manager = new AppServerProcessManager(script)) {
-            AccountConfiguration main = new AccountConfiguration("Main", temporaryDirectory.resolve("main-home"));
-            AccountConfiguration worker = new AccountConfiguration("Worker 1", temporaryDirectory.resolve("worker-home"));
+            AccountConfiguration main = new AccountConfiguration("Main", temporaryDirectory.resolve(".codex-main-home"));
+            AccountConfiguration worker = new AccountConfiguration("Worker 1", temporaryDirectory.resolve(".codex-worker-home"));
             AppServerProcess mainProcess = manager.start(main);
             AppServerProcess workerProcess = manager.start(worker);
 
@@ -52,12 +52,12 @@ class AppServerProcessManagerTest {
 
     @Test
     void rejectsExplicitScriptPathsThatCouldChangeCmdParsing() throws Exception {
-        Path directory = Files.createDirectory(temporaryDirectory.resolve("unsafe&path"));
+        Path directory = Files.createDirectory(temporaryDirectory.resolve(".codex-unsafe&path"));
         Path script = directory.resolve("codex.cmd");
         Files.writeString(script, "@echo off\r\nexit /b 0\r\n", StandardCharsets.UTF_8);
         try (AppServerProcessManager manager = new AppServerProcessManager(script)) {
             java.io.IOException error = assertThrows(java.io.IOException.class, () -> manager.start(
-                    new AccountConfiguration("Test", temporaryDirectory.resolve("home"))));
+                    new AccountConfiguration("Test", temporaryDirectory.resolve(".codex-home"))));
             assertTrue(error.getMessage().contains("unsafe shell characters"));
         }
     }

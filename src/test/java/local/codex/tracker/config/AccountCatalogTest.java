@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AccountCatalogTest {
@@ -18,6 +19,8 @@ class AccountCatalogTest {
         Files.createDirectory(home.resolve(".codex"));
         Files.createDirectory(home.resolve(".codex-worker1"));
         Files.createDirectory(home.resolve(".codex-personal-team"));
+        Files.createDirectory(home.resolve(".codex-vscode-data"));
+        Files.createDirectory(home.resolve(".codex-android-studio-data"));
         Files.createDirectory(home.resolve(".other-app"));
         assertEquals(Set.of("Codex", "Worker1", "Personal Team"), aliases());
 
@@ -39,8 +42,16 @@ class AccountCatalogTest {
     }
 
     @Test void stripsTerminalControlsFromConfiguredAliases() {
-        var account = new AccountConfiguration("Safe\u001b[31mName", home.resolve("codex"));
+        var account = new AccountConfiguration("Safe\u001b[31mName", home.resolve(".codex-test"));
         assertEquals("Safe[31mName", account.alias());
+    }
+
+    @Test void rejectsDirectoriesReservedForOtherApplications() {
+        assertThrows(IllegalArgumentException.class, () -> new AccountConfiguration("VS Code data",
+                home.resolve(".codex-vscode-data")));
+        assertThrows(IllegalArgumentException.class, () -> new AccountConfiguration("Android data",
+                home.resolve(".codex-android-studio-data")));
+        assertThrows(IllegalArgumentException.class, () -> new AccountConfiguration("VS Code", home.resolve(".vscode")));
     }
 
     private Set<String> aliases() {
