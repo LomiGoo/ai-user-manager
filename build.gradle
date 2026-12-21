@@ -39,7 +39,7 @@ application {
 tasks.named('jar') {
     manifest {
         attributes(
-                'Implementation-Title': 'CODEX USER MANAGER',
+                'Implementation-Title': 'Codex User Manager',
                 'Implementation-Version': project.version,
                 'Implementation-Vendor': 'LomiGoo',
                 'Main-Class': application.mainClass.get()
@@ -62,13 +62,13 @@ tasks.register('packageWindows', Exec) {
     doFirst {
         if (!iconFile.isFile()) throw new GradleException("Windows icon is missing: ${iconFile}")
         outputDir.mkdirs()
-        delete new File(outputDir, "CODEX USER MANAGER-${project.version}.exe")
+        delete new File(outputDir, "Codex User Manager-${project.version}.exe")
         commandLine 'jpackage',
                 '--type', 'exe',
-                '--name', 'CODEX USER MANAGER',
+                '--name', 'Codex User Manager',
                 '--app-version', project.version.toString(),
                 '--vendor', 'LomiGoo',
-                '--description', 'CODEX USER MANAGER',
+                '--description', 'Codex User Manager',
                 '--input', appInput.absolutePath,
                 '--main-jar', tasks.named('jar').get().archiveFileName.get(),
                 '--main-class', application.mainClass.get(),
@@ -88,13 +88,13 @@ tasks.register('packageWindowsImage', Exec) {
     doFirst {
         if (!iconFile.isFile()) throw new GradleException("Windows icon is missing: ${iconFile}")
         outputDir.mkdirs()
-        delete new File(outputDir, 'CODEX USER MANAGER')
+        delete new File(outputDir, 'Codex User Manager')
         commandLine 'jpackage',
                 '--type', 'app-image',
-                '--name', 'CODEX USER MANAGER',
+                '--name', 'Codex User Manager',
                 '--app-version', project.version.toString(),
                 '--vendor', 'LomiGoo',
-                '--description', 'CODEX USER MANAGER',
+                '--description', 'Codex User Manager',
                 '--input', appInput.absolutePath,
                 '--main-jar', tasks.named('jar').get().archiveFileName.get(),
                 '--main-class', application.mainClass.get(),

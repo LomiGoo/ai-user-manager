@@ -10,7 +10,7 @@ Run:
 ./gradlew clean packageWindows
 ```
 
-Gradle stages the application and runtime dependencies under `build/windows-input`. The installer is written to `build/distribution/CODEX USER MANAGER-<version>.exe`. The installer registers the Start Menu entry and desktop shortcut and uses `src/main/resources/assets/codex-user-manager.ico`.
+Gradle stages the application and runtime dependencies under `build/windows-input`. The installer is written to `build/distribution/Codex User Manager-<version>.exe`. The installer registers the Start Menu entry and desktop shortcut and uses `src/main/resources/assets/codex-user-manager.ico`.
 
 ## Set the application version
 
