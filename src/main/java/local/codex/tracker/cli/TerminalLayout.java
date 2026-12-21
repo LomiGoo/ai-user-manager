@@ -66,6 +66,7 @@ final class TerminalLayout {
 
     private static boolean isHeading(String text) {
         return text.equals("ACCOUNTS") || text.equals("ACTIONS") || text.equals("MAIN MENU")
+                || text.equals("UPDATE AVAILABLE")
                 || text.equals("NAVIGATION")
                 || text.equals("CODEX LAUNCHER") || text.equals("VISUAL STUDIO CODE")
                 || text.equals("ANDROID STUDIO");

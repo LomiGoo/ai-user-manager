@@ -43,8 +43,7 @@ public final class AccountCatalog {
             for (Path path : paths) {
                 String name = path.getFileName().toString();
                 String normalizedName = name.toLowerCase(Locale.ROOT);
-                if ((!normalizedName.equals(".codex") && !normalizedName.startsWith(".codex-"))
-                        || (normalizedName.startsWith(".codex-") && name.length() == ".codex-".length())) continue;
+                if (!isCodexHomeDirectory(normalizedName)) continue;
                 try {
                     // Account homes must be immediate, real directories below the selected
                     // profile. Do not follow junctions/symlinks into unrelated locations.
@@ -62,6 +61,13 @@ public final class AccountCatalog {
             return List.of();
         }
         return List.copyOf(discovered.values());
+    }
+
+    private static boolean isCodexHomeDirectory(String normalizedName) {
+        if (normalizedName.equals(".codex")) return true;
+        if (!normalizedName.startsWith(".codex-") || normalizedName.length() == ".codex-".length()) return false;
+        return !normalizedName.endsWith("-vscode-data")
+                && !normalizedName.endsWith("-android-studio-data");
     }
 
     private static String aliasFor(String directoryName) {

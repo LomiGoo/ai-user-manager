@@ -2,3 +2,30 @@
 build/
 .idea/
 *.iml
+
+# Developer-local settings and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+local.properties
+secrets/
+credentials/
+*.secret
+*.secrets
+*.credentials
+*.token
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Local databases, logs, and crash reports
+*.db
+*.sqlite
+*.sqlite3
+*.log
+hs_err_pid*.log
+replay_pid*.log

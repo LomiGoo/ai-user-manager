@@ -28,12 +28,24 @@ public final class ApplicationLauncher {
         if (executable == null) throw new IOException(target == Target.VISUAL_STUDIO_CODE
                 ? "Visual Studio Code was not found in a validated installation location."
                 : "Android Studio was not found. Set ANDROID_STUDIO_HOME or install it in a standard location.");
+        if (isRunning(executable)) throw new IOException("Close "
+                + (target == Target.VISUAL_STUDIO_CODE ? "Visual Studio Code" : "Android Studio")
+                + " completely before switching Codex accounts, then launch it again.");
         List<String> command = new ArrayList<>();
         command.add(executable.toString());
         if (target == Target.VISUAL_STUDIO_CODE) command.add("--new-window");
         ProcessBuilder builder = new ProcessBuilder(command);
         builder.environment().put("CODEX_HOME", account.codexHome().toString());
         builder.start();
+    }
+
+    private boolean isRunning(Path executable) {
+        String expected = executable.getFileName().toString();
+        return ProcessHandle.allProcesses().anyMatch(process -> process.info().command()
+                .map(command -> {
+                    try { return Path.of(command).getFileName().toString().equalsIgnoreCase(expected); }
+                    catch (RuntimeException ignored) { return false; }
+                }).orElse(false));
     }
 
     private Path executableFor(Target target) {

@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'local.codex.tracker'
-version = '0.1.0'
+version = providers.gradleProperty('appVersion').get()
 
 java {
     toolchain {
@@ -14,6 +14,12 @@ java {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+tasks.named('processResources') {
+    filesMatching('app-version.properties') {
+        expand(appVersion: project.version)
+    }
 }
 
 repositories {
@@ -28,6 +34,74 @@ dependencies {
 
 application {
     mainClass = 'local.codex.tracker.Main'
+}
+
+tasks.named('jar') {
+    manifest {
+        attributes(
+                'Implementation-Title': 'CODEX USER MANAGER',
+                'Implementation-Version': project.version,
+                'Implementation-Vendor': 'LomiGoo',
+                'Main-Class': application.mainClass.get()
+        )
+    }
+}
+
+tasks.register('stageWindowsApp', Copy) {
+    dependsOn tasks.named('jar')
+    into layout.buildDirectory.dir('windows-input')
+    from(tasks.named('jar'))
+    from(configurations.runtimeClasspath)
+}
+
+tasks.register('packageWindows', Exec) {
+    dependsOn tasks.named('stageWindowsApp')
+    def outputDir = layout.buildDirectory.dir('distribution').get().asFile
+    def appInput = layout.buildDirectory.dir('windows-input').get().asFile
+    def iconFile = layout.projectDirectory.file('src/main/resources/assets/codex-user-manager.ico').asFile
+    doFirst {
+        if (!iconFile.isFile()) throw new GradleException("Windows icon is missing: ${iconFile}")
+        outputDir.mkdirs()
+        delete new File(outputDir, "CODEX USER MANAGER-${project.version}.exe")
+        commandLine 'jpackage',
+                '--type', 'exe',
+                '--name', 'CODEX USER MANAGER',
+                '--app-version', project.version.toString(),
+                '--vendor', 'LomiGoo',
+                '--description', 'CODEX USER MANAGER',
+                '--input', appInput.absolutePath,
+                '--main-jar', tasks.named('jar').get().archiveFileName.get(),
+                '--main-class', application.mainClass.get(),
+                '--icon', iconFile.absolutePath,
+                '--win-console',
+                '--win-menu',
+                '--win-shortcut',
+                '--dest', outputDir.absolutePath
+    }
+}
+
+tasks.register('packageWindowsImage', Exec) {
+    dependsOn tasks.named('stageWindowsApp')
+    def outputDir = layout.buildDirectory.dir('distribution').get().asFile
+    def appInput = layout.buildDirectory.dir('windows-input').get().asFile
+    def iconFile = layout.projectDirectory.file('src/main/resources/assets/codex-user-manager.ico').asFile
+    doFirst {
+        if (!iconFile.isFile()) throw new GradleException("Windows icon is missing: ${iconFile}")
+        outputDir.mkdirs()
+        delete new File(outputDir, 'CODEX USER MANAGER')
+        commandLine 'jpackage',
+                '--type', 'app-image',
+                '--name', 'CODEX USER MANAGER',
+                '--app-version', project.version.toString(),
+                '--vendor', 'LomiGoo',
+                '--description', 'CODEX USER MANAGER',
+                '--input', appInput.absolutePath,
+                '--main-jar', tasks.named('jar').get().archiveFileName.get(),
+                '--main-class', application.mainClass.get(),
+                '--icon', iconFile.absolutePath,
+                '--win-console',
+                '--dest', outputDir.absolutePath
+    }
 }
 
 tasks.named('test') {
