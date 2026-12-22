@@ -7,7 +7,6 @@ import local.codex.tracker.update.GitHubReleaseChecker;
 
 import java.util.Arrays;
 import java.util.Scanner;
-import java.util.Optional;
 
 public final class Main {
     private Main() { }
@@ -20,13 +19,18 @@ public final class Main {
             System.out.println("CODEX USER MANAGER " + Version.current());
             return;
         }
-        try(MultiAccountManager manager=new MultiAccountManager(); Scanner scanner=new Scanner(System.in)) {
-            Optional<GitHubReleaseChecker.Update> update = new GitHubReleaseChecker()
+        // System.in is owned by the JVM/terminal. MenuInput reads it on a daemon thread,
+        // so closing Scanner here could block while that thread waits for another line.
+        Scanner scanner = new Scanner(System.in);
+        try(MultiAccountManager manager=new MultiAccountManager()) {
+            GitHubReleaseChecker.CheckResult releaseCheck = new GitHubReleaseChecker()
                     .check(Version.current());
             manager.synchronize(AccountCatalog.defaults());
-            new UserManagerCli(manager,scanner,System.out,update).run();
+            new UserManagerCli(manager,scanner,System.out,releaseCheck).run();
         } catch(Exception e) {
             System.err.println("Could not start Codex User Manager: "+e.getMessage());
+        } finally {
+            ApplicationShutdown.finishAfterCleanup();
         }
     }
 }

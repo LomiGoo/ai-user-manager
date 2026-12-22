@@ -36,12 +36,14 @@ public final class LauncherCli {
         while (true) {
             List<ApplicationLauncher.Target> available = List.of(ApplicationLauncher.Target.values()).stream()
                     .filter(launcher::isAvailable).toList();
-            List<String> menu = new ArrayList<>(List.of("CODEX LAUNCHER", ""));
+            List<String> menu = new ArrayList<>(List.of("", "CODEX LAUNCHER", ""));
             for (int i = 0; i < available.size(); i++) {
                 menu.add("[" + (i + 1) + "] " + label(available.get(i)));
+                menu.add("     Launch " + label(available.get(i)) + " with a Codex profile.");
             }
             if (available.isEmpty()) menu.add("No supported IDE launchers found.");
-            menu.add(""); menu.add("NAVIGATION"); menu.add("[0] Back to Main Menu");
+            menu.add(""); menu.add(TerminalMenu.DIVIDER); menu.add("NAVIGATION"); menu.add(""); menu.add("[0] Back to Main Menu");
+            menu.add("     Return to the main menu.");
             TerminalMenu.render(output, "CODEX USER MANAGER", menu, "Select a category: ");
             String next = input.readLine();
             if (next == null) return;
@@ -101,6 +103,7 @@ public final class LauncherCli {
 
     private List<String> accountTable(String title, List<AccountSession> sessions) {
         List<String> body = new ArrayList<>();
+        body.add("");
         body.add(title);
         if (sessions.isEmpty()) body.add("No Codex accounts discovered.");
         int aliasWidth = Math.max("ACCOUNT".length(), sessions.stream().mapToInt(session -> session.alias().length()).max().orElse(0));
@@ -109,7 +112,7 @@ public final class LauncherCli {
         body.add("-".repeat(numberWidth) + "  " + "-".repeat(aliasWidth));
         for (int i = 0; i < sessions.size(); i++) body.add(String.format("%-" + numberWidth + "s  %-" + aliasWidth + "s",
                 "[" + (i + 1) + "]", sessions.get(i).alias()));
-        body.add(""); body.add("NAVIGATION"); body.add("[0] Back to Launcher Categories");
+        body.add(""); body.add(TerminalMenu.DIVIDER); body.add("NAVIGATION"); body.add(""); body.add("[0] Back to Launcher Categories");
         return body;
     }
 

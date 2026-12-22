@@ -88,6 +88,11 @@ public final class MultiAccountManager implements AutoCloseable {
         byId.values().forEach(AccountSession::close);
         byId.clear(); idByAlias.clear(); startRequested.clear();
         startupWorkers.shutdownNow();
+        try {
+            startupWorkers.awaitTermination(2, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
         processes.close();
     }
 }

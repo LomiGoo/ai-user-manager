@@ -78,7 +78,7 @@ public final class TrackerCli {
         if (!running) {
             if (standalone) output.println("[OK] Stopping account processes.");
             else output.println("[OK] Returning to main menu.");
-            refreshWorkers.shutdownNow();
+            stopRefreshWorkers();
             return;
         }
         renderDashboard();
@@ -98,7 +98,16 @@ public final class TrackerCli {
             Thread.currentThread().interrupt();
         } finally {
             running = false;
-            refreshWorkers.shutdownNow();
+            stopRefreshWorkers();
+        }
+    }
+
+    private void stopRefreshWorkers() {
+        refreshWorkers.shutdownNow();
+        try {
+            refreshWorkers.awaitTermination(2, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 
@@ -209,7 +218,7 @@ public final class TrackerCli {
         }
         width = Math.min(width, available);
         List<String> framed = TerminalLayout.box("CODEX USAGE TRACKER", body, width, terminal.width());
-        TerminalLayout.printCentered(output, framed, "Select an option: ", terminal);
+        TerminalLayout.printLeftAligned(output, framed, "Select an option: ");
     }
 
     private List<String> dashboardBody(List<AccountRow> rows, boolean noAccounts) {
@@ -222,18 +231,22 @@ public final class TrackerCli {
             resetWidth = Math.max(resetWidth, row.resetDate().length());
         }
         List<String> lines = new ArrayList<>();
+        lines.add("");
         lines.add("ACCOUNTS"); lines.add("");
         lines.add(String.format("%-" + accountWidth + "s  %-" + planWidth + "s  %-" + usageWidth + "s  %-" + resetWidth + "s", "ACCOUNT", "PLAN", "USAGE", "RESET DATE"));
         lines.add("-".repeat(accountWidth) + "  " + "-".repeat(planWidth) + "  " + "-".repeat(usageWidth) + "  " + "-".repeat(resetWidth));
         for (AccountRow row : rows) lines.add(String.format("%-" + accountWidth + "s  %-" + planWidth + "s  %-" + usageWidth + "s  %-" + resetWidth + "s", row.alias(), row.plan(), row.usage(), row.resetDate()));
         if (rows.isEmpty() && noAccounts) lines.add("No configured accounts");
         lines.add("");
-        lines.add("NAVIGATION"); lines.add(standalone ? "[0] Exit" : "[0] Back to Main Menu");
+        lines.add(TerminalMenu.DIVIDER);
+        lines.add("NAVIGATION"); lines.add("");
+        lines.add(standalone ? "[0] Exit" : "[0] Back to Main Menu");
         return lines;
     }
 
     private List<String> compactBody(List<AccountRow> rows, boolean noAccounts, int width) {
         List<String> lines = new ArrayList<>();
+        lines.add("");
         lines.add("ACCOUNTS"); lines.add("");
         for (AccountRow row : rows) {
             lines.addAll(TerminalLayout.wrap("ACCOUNT:", width)); lines.addAll(TerminalLayout.wrap(row.alias(), width));
@@ -244,7 +257,9 @@ public final class TrackerCli {
         }
         if (rows.isEmpty() && noAccounts) lines.add("No configured accounts");
         lines.add("");
+        lines.add(TerminalMenu.DIVIDER);
         lines.addAll(TerminalLayout.wrap("NAVIGATION", width));
+        lines.add("");
         lines.addAll(TerminalLayout.wrap(standalone ? "[0] Exit" : "[0] Back to Main Menu", width));
         return lines;
     }

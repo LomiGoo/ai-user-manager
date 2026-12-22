@@ -24,7 +24,7 @@ public final class GitHubReleaseChecker {
         this.client = HttpClient.newBuilder().connectTimeout(Duration.ofMillis(1200)).build();
     }
 
-    public Optional<Update> check(String installedVersion) {
+    public CheckResult check(String installedVersion) {
         try {
             HttpRequest request = HttpRequest.newBuilder(releaseApi)
                     .timeout(Duration.ofMillis(1800))
@@ -32,21 +32,38 @@ public final class GitHubReleaseChecker {
                     .header("User-Agent", "CODEX-USER-MANAGER")
                     .GET().build();
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) return Optional.empty();
+            if (response.statusCode() != 200) return CheckResult.unavailable();
             JsonNode json = JSON.readTree(response.body());
-            if (json.path("draft").asBoolean(false) || json.path("prerelease").asBoolean(false)) return Optional.empty();
+            if (json.path("draft").asBoolean(false) || json.path("prerelease").asBoolean(false)) return CheckResult.unavailable();
             String tag = json.path("tag_name").asText(null);
             String url = json.path("html_url").asText(null);
-            if (tag == null || url == null) return Optional.empty();
+            if (tag == null || url == null) return CheckResult.unavailable();
             URI releaseUrl = URI.create(url);
             if (!"https".equalsIgnoreCase(releaseUrl.getScheme())
-                    || !"github.com".equalsIgnoreCase(releaseUrl.getHost())) return Optional.empty();
+                    || !"github.com".equalsIgnoreCase(releaseUrl.getHost())) return CheckResult.unavailable();
             SemanticVersion latest = SemanticVersion.parse(tag);
-            if (latest.compareTo(SemanticVersion.parse(installedVersion)) <= 0) return Optional.empty();
-            return Optional.of(new Update(installedVersion, latest.toString(), releaseUrl));
+            if (latest.compareTo(SemanticVersion.parse(installedVersion)) <= 0) return CheckResult.upToDate();
+            return CheckResult.updateAvailable(new Update(installedVersion, latest.toString(), releaseUrl));
         } catch (Exception ignored) {
             // An unavailable or malformed update service must never affect password-manager access.
-            return Optional.empty();
+            return CheckResult.unavailable();
+        }
+    }
+
+    public enum Status { UP_TO_DATE, UPDATE_AVAILABLE, UNAVAILABLE }
+
+    public record CheckResult(Status status, Optional<Update> update) {
+        public CheckResult {
+            if (status == null || update == null) throw new NullPointerException();
+            if ((status == Status.UPDATE_AVAILABLE) != update.isPresent()) {
+                throw new IllegalArgumentException("Only update-available results contain release details");
+            }
+        }
+
+        public static CheckResult upToDate() { return new CheckResult(Status.UP_TO_DATE, Optional.empty()); }
+        public static CheckResult unavailable() { return new CheckResult(Status.UNAVAILABLE, Optional.empty()); }
+        public static CheckResult updateAvailable(Update update) {
+            return new CheckResult(Status.UPDATE_AVAILABLE, Optional.of(update));
         }
     }
 

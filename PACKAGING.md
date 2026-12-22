@@ -27,6 +27,6 @@ Build and smoke-test the installer, then publish a GitHub Release in `LomiGoo/co
 ./gradlew packageWindows
 ```
 
-The release check has short connection and request timeouts and silently skips the notice when GitHub is unavailable or returns an unusable response.
+The release check has short connection and request timeouts. The main menu shows whether the app is up to date, has an update available, or could not check GitHub. Update installation remains manual.
 
 To build and launch-test the self-contained application directory without WiX, use `./gradlew packageWindowsImage`; the image is placed in `build/distribution`.
