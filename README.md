@@ -17,9 +17,10 @@ At startup, the app looks for `.codex` and `.codex-*` profile folders directly i
 
 To add a separate Codex profile on Windows:
 
-1. Open PowerShell and set `CODEX_HOME` to a new folder under your Windows user folder. This example uses `.codex-worker2`:
+1. Open PowerShell and create a profile folder directly inside your Windows user folder. Give it a name starting with `.codex-` so the manager can find it. This example creates `.codex-worker2`:
 
    ```powershell
+   New-Item -ItemType Directory -Path "$env:USERPROFILE\.codex-worker2" -Force | Out-Null
    $env:CODEX_HOME = "$env:USERPROFILE\.codex-worker2"
    ```
 
