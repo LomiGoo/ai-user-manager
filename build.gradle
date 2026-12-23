@@ -29,12 +29,14 @@ repositories {
 
 dependencies {
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.12'
+    implementation 'org.fusesource.jansi:jansi:2.4.2'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 application {
     mainClass = 'local.aiusermanager.app.Main'
+    applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
 }
 
 tasks.named('jar') {
@@ -73,6 +75,7 @@ tasks.register('packageWindows', Exec) {
                 '--input', appInput.absolutePath,
                 '--main-jar', tasks.named('jar').get().archiveFileName.get(),
                 '--main-class', application.mainClass.get(),
+                '--java-options', '--enable-native-access=ALL-UNNAMED',
                 '--icon', iconFile.absolutePath,
                 '--win-console',
                 '--win-menu',
@@ -100,6 +103,7 @@ tasks.register('packageWindowsImage', Exec) {
                 '--input', appInput.absolutePath,
                 '--main-jar', tasks.named('jar').get().archiveFileName.get(),
                 '--main-class', application.mainClass.get(),
+                '--java-options', '--enable-native-access=ALL-UNNAMED',
                 '--icon', iconFile.absolutePath,
                 '--win-console',
                 '--dest', outputDir.absolutePath
@@ -112,5 +116,5 @@ tasks.named('test') {
 
 tasks.named('run') {
     standardInput = System.in
-    jvmArgs '-Dfile.encoding=UTF-8'
+    jvmArgs '-Dfile.encoding=UTF-8', '--enable-native-access=ALL-UNNAMED'
 }
