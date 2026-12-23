@@ -10,7 +10,7 @@ Run:
 ./gradlew clean packageWindows
 ```
 
-Gradle stages the application and runtime dependencies under `build/windows-input`. The installer is written to `build/distribution/Codex User Manager-<version>.exe`. The installer registers the Start Menu entry and desktop shortcut and uses `src/main/resources/assets/codex-user-manager.ico`.
+Gradle stages the application and runtime dependencies under `build/windows-input`. The installer is written to `build/distribution/AI User Manager-<version>.exe`. The installer registers the Start Menu entry and desktop shortcut and uses `src/main/resources/assets/ai-user-manager.ico`.
 
 ## Set the application version
 
@@ -18,7 +18,7 @@ Gradle stages the application and runtime dependencies under `build/windows-inpu
 
 ## Publish an update
 
-Build and smoke-test the installer, then publish a GitHub Release in `LomiGoo/codex-user-manager` with a matching semantic version tag (with or without a leading `v`). The application checks GitHub's latest stable release endpoint at startup. Draft and prereleases are not offered. Users choose **[V] View Release** to open the release page; installation remains manual.
+Build and smoke-test the installer, then publish a GitHub Release in `LomiGoo/ai-user-manager` with a matching semantic version tag (with or without a leading `v`). The application checks GitHub's latest stable release endpoint at startup. Draft and prereleases are not offered. Users choose **[V] View Release** to open the release page; installation remains manual.
 
 ## Local checks
 

@@ -3,7 +3,7 @@ plugins {
     id 'application'
 }
 
-group = 'local.codex.tracker'
+group = 'local.aiusermanager'
 version = providers.gradleProperty('appVersion').get()
 
 java {
@@ -34,7 +34,7 @@ dependencies {
 }
 
 application {
-    mainClass = 'local.codex.tracker.Main'
+    mainClass = 'local.aiusermanager.app.Main'
 }
 
 tasks.named('jar') {
@@ -59,7 +59,7 @@ tasks.register('packageWindows', Exec) {
     dependsOn tasks.named('stageWindowsApp')
     def outputDir = layout.buildDirectory.dir('distribution').get().asFile
     def appInput = layout.buildDirectory.dir('windows-input').get().asFile
-    def iconFile = layout.projectDirectory.file('src/main/resources/assets/codex-user-manager.ico').asFile
+    def iconFile = layout.projectDirectory.file('src/main/resources/assets/ai-user-manager.ico').asFile
     doFirst {
         if (!iconFile.isFile()) throw new GradleException("Windows icon is missing: ${iconFile}")
         outputDir.mkdirs()
@@ -86,7 +86,7 @@ tasks.register('packageWindowsImage', Exec) {
     dependsOn tasks.named('stageWindowsApp')
     def outputDir = layout.buildDirectory.dir('distribution').get().asFile
     def appInput = layout.buildDirectory.dir('windows-input').get().asFile
-    def iconFile = layout.projectDirectory.file('src/main/resources/assets/codex-user-manager.ico').asFile
+    def iconFile = layout.projectDirectory.file('src/main/resources/assets/ai-user-manager.ico').asFile
     doFirst {
         if (!iconFile.isFile()) throw new GradleException("Windows icon is missing: ${iconFile}")
         outputDir.mkdirs()

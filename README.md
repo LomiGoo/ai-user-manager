@@ -16,7 +16,7 @@ A Windows terminal application for managing AI provider accounts, tracking usage
 
 At startup, the app looks for `.codex` and `.codex-*` profile folders directly inside your Windows user folder. The usage tracker starts a Codex App Server for each discovered profile and asks it for account and usage data. The launcher starts a supported IDE with the chosen profile's `CODEX_HOME` set for that process.
 
-The manager detects the Antigravity desktop app separately from the `agy` CLI. The desktop app's Settings > Usage page displays plan details, per-model quota, reset times, and AI credits; its Account profile card provides account controls. Google documents no machine-readable interface for extracting those desktop UI values. On startup, Refresh All, and once per minute while the combined usage tracker is open, the manager checks the identity reported by `agy login --status`. If that supported status command verifies an email not already saved, the manager registers it automatically and retrieves quota through `agy usage --json`. Google documents one shared authenticated Antigravity session, so these commands discover and retrieve usage for the active account only; they cannot enumerate other accounts in the desktop app or Windows Credential Manager. Saved accounts remain listed when signed out or when authentication is unavailable, and their historical usage is retained. The manager does not inspect desktop application data or credential storage. Plan information remains labeled unavailable unless a supported machine-readable source is available.
+The manager detects the Antigravity desktop app separately from the `agy` CLI. The desktop app's Settings > Usage page displays plan details, per-model quota, reset times, and AI credits; its Account profile card provides account controls. Google documents no machine-readable interface for extracting those desktop UI values. On startup and once per minute while the combined usage tracker is open, the manager checks the identity reported by `agy login --status`. If that supported status command verifies an email not already saved, the manager registers it automatically and retrieves quota through `agy usage --json`. Google documents one shared authenticated Antigravity session, so these commands discover and retrieve usage for the active account only; they cannot enumerate other accounts in the desktop app or Windows Credential Manager. Saved accounts remain listed when signed out or when authentication is unavailable, and their historical usage is retained. The manager does not inspect desktop application data or credential storage. Plan information remains labeled unavailable unless a supported machine-readable source is available.
 
 Automated account status and quota checks use Google's documented `agy login --status` and `agy usage --json` commands. Usage requires Antigravity CLI v1.5.22 or later. When `agy` is missing, the tracker runs Google's official Windows PowerShell installer and verifies the result with `agy --version`. It locates the documented `%LOCALAPPDATA%\agy\bin` install location even when that directory is absent from the current PATH. If automatic installation fails, the tracker shows Google's manual command. Quotas are displayed independently for each model group and limit bucket; the app does not combine separate windows. See Google's [Antigravity CLI installation guide](https://antigravity.google/docs/getting-started/?app=antigravity&tab=cli) and [usage command reference](https://antigravity.google/docs/cli/commands/usage/) for details.
 
@@ -72,8 +72,8 @@ Requirements:
 In PowerShell, clone the repository and start the app:
 
 ```powershell
-git clone https://github.com/LomiGoo/codex-user-manager.git
-cd codex-user-manager
+git clone https://github.com/LomiGoo/ai-user-manager.git
+cd ai-user-manager
 .\gradlew.bat run
 ```
 
@@ -81,4 +81,4 @@ Choose **1** for the usage tracker or **2** for the platform launcher. The usage
 
 ## Install a Windows release
 
-Download the installer from [GitHub Releases](https://github.com/LomiGoo/codex-user-manager/releases). The installer includes a Java runtime, so Java is not needed to run an installed release. Codex and at least one signed-in profile are still required for account features.
+Download the installer from [GitHub Releases](https://github.com/LomiGoo/ai-user-manager/releases). The installer includes a Java runtime, so Java is not needed to run an installed release. Codex and at least one signed-in profile are still required for account features.
