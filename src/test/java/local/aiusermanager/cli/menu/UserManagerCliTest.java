@@ -61,10 +61,10 @@ class UserManagerCliTest {
         }
         String rendered = bytes.toString(StandardCharsets.UTF_8);
         assertTrue(rendered.contains("LomiGoo"), rendered);
-        assertTrue(rendered.contains("VERSION       1.1.1"), rendered);
+        assertTrue(rendered.contains("VERSION       2.0.0"), rendered);
         assertTrue(rendered.contains("DEVELOPER     LomiGoo"), rendered);
         assertTrue(rendered.contains(expectedStatus), rendered);
-        assertTrue(rendered.indexOf("VERSION       1.1.1") < rendered.indexOf("DEVELOPER     LomiGoo"), rendered);
+        assertTrue(rendered.indexOf("VERSION       2.0.0") < rendered.indexOf("DEVELOPER     LomiGoo"), rendered);
         assertTrue(rendered.indexOf(expectedStatus) < rendered.indexOf("DEVELOPER     LomiGoo"), rendered);
         assertTrue(rendered.indexOf(expectedStatus) < rendered.lastIndexOf("MAIN MENU"), rendered);
         assertTrue(!rendered.contains("========================================"), rendered);
