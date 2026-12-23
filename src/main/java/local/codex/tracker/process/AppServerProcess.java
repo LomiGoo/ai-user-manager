@@ -32,7 +32,6 @@ public final class AppServerProcess implements AutoCloseable {
             try {
                 int code = process.waitFor();
                 exitCode = code;
-                if (!isClosing) System.err.println("App Server for " + account.alias() + " terminated unexpectedly (exit " + code + ").");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -48,9 +47,7 @@ public final class AppServerProcess implements AutoCloseable {
             try (var reader = new java.io.BufferedReader(new java.io.InputStreamReader(stream, StandardCharsets.UTF_8))) {
                 String line;
                 while ((line = reader.readLine()) != null) lines.offer(line);
-            } catch (IOException e) {
-                if (!isClosing) System.err.println("Could not read " + streamName + " for " + account.alias() + ".");
-            }
+            } catch (IOException ignored) { }
         }, "codex-" + account.alias().replace(' ', '-') + "-" + streamName);
         thread.setDaemon(true);
         thread.start();
@@ -88,6 +85,7 @@ public final class AppServerProcess implements AutoCloseable {
             }
             stdoutReader.join(1000);
             stderrReader.join(1000);
+            lifecycleMonitor.join(1000);
         } catch (InterruptedException e) {
             process.destroyForcibly();
             Thread.currentThread().interrupt();

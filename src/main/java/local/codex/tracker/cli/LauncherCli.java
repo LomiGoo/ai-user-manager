@@ -38,13 +38,14 @@ public final class LauncherCli {
                     .filter(launcher::isAvailable).toList();
             List<String> menu = new ArrayList<>(List.of("", "CODEX LAUNCHER", ""));
             for (int i = 0; i < available.size(); i++) {
-                menu.add("[" + (i + 1) + "] " + label(available.get(i)));
-                menu.add("     Launch " + label(available.get(i)) + " with a Codex profile.");
+                if (i > 0) menu.add("");
+                TerminalMenu.addOption(menu, String.valueOf(i + 1), label(available.get(i)),
+                        "Launch " + label(available.get(i)) + " with a Codex profile.");
             }
             if (available.isEmpty()) menu.add("No supported IDE launchers found.");
-            menu.add(""); menu.add(TerminalMenu.DIVIDER); menu.add("NAVIGATION"); menu.add(""); menu.add("[0] Back to Main Menu");
-            menu.add("     Return to the main menu.");
-            TerminalMenu.render(output, "CODEX USER MANAGER", menu, "Select a category: ");
+            menu.add(""); menu.add(TerminalMenu.DIVIDER); menu.add("NAVIGATION"); menu.add("");
+            TerminalMenu.addOption(menu, "0", "Back to Main Menu", "Return to the main menu.");
+            TerminalMenu.render(output, "AI USER MANAGER", menu, "Select a category: ");
             String next = input.readLine();
             if (next == null) return;
             String choice = next.trim();
@@ -69,7 +70,7 @@ public final class LauncherCli {
             boolean needsRender = true;
             while (true) {
                 if (needsRender) {
-                    TerminalMenu.render(output, "CODEX USER MANAGER", accountTable(title, sessions), "Select an account: ");
+                    TerminalMenu.render(output, "AI USER MANAGER", accountTable(title, sessions), "Select an account: ");
                     needsRender = false;
                 }
                 String next;
@@ -112,7 +113,8 @@ public final class LauncherCli {
         body.add("-".repeat(numberWidth) + "  " + "-".repeat(aliasWidth));
         for (int i = 0; i < sessions.size(); i++) body.add(String.format("%-" + numberWidth + "s  %-" + aliasWidth + "s",
                 "[" + (i + 1) + "]", sessions.get(i).alias()));
-        body.add(""); body.add(TerminalMenu.DIVIDER); body.add("NAVIGATION"); body.add(""); body.add("[0] Back to Launcher Categories");
+        body.add(""); body.add(TerminalMenu.DIVIDER); body.add("NAVIGATION"); body.add("");
+        TerminalMenu.addOption(body, "0", "Back to Launcher Categories");
         return body;
     }
 

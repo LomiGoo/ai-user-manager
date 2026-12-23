@@ -3,6 +3,7 @@ package local.codex.tracker.cli;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.concurrent.TimeUnit;
 
 /** Shared compact box layout and best-effort terminal viewport detection. */
 final class TerminalLayout {
+    private static final BorderStyle BORDER_STYLE = detectBorderStyle();
     private TerminalLayout() { }
 
     static List<String> box(String title, List<String> body, int minimumWidth, int terminalWidth) {
@@ -18,24 +20,37 @@ final class TerminalLayout {
         int width = Math.max(minimumWidth, spacedBody.stream().mapToInt(String::length).max().orElse(0));
         if (terminalWidth > 0) width = Math.min(width, Math.max(1, terminalWidth - 4));
         List<String> lines = new ArrayList<>();
-        String border = "+" + "-".repeat(width + 2) + "+";
+        String border = BORDER_STYLE.topLeft() + BORDER_STYLE.horizontal().repeat(width + 2) + BORDER_STYLE.topRight();
         lines.add(border);
         for (String titleLine : wrap(title, width)) lines.add(frame(titleLine, width, true));
         lines.add(border);
         for (String line : spacedBody) {
-            if (line.equals(TerminalMenu.DIVIDER)) lines.add(border);
+            if (line.equals(TerminalMenu.DIVIDER))
+                lines.add(BORDER_STYLE.leftIntersection() + BORDER_STYLE.horizontal().repeat(width + 2)
+                        + BORDER_STYLE.rightIntersection());
             else lines.add(frame(line, width, isHeading(line)));
         }
-        lines.add(border);
+        lines.add(BORDER_STYLE.bottomLeft() + BORDER_STYLE.horizontal().repeat(width + 2) + BORDER_STYLE.bottomRight());
         return lines;
     }
 
     static void printLeftAligned(PrintStream output, List<String> frame, String prompt) {
         StringBuilder rendered = new StringBuilder();
+        if (output == System.out && supportsScreenControl()) {
+            // Clear any previous prompt or partial line, then redraw from the viewport origin.
+            rendered.append("\u001b[0m\u001b[2J\u001b[H");
+        }
         for (String line : frame) rendered.append(line).append(System.lineSeparator());
         rendered.append(System.lineSeparator()).append(prompt);
         output.print(rendered);
         output.flush();
+    }
+
+    private static boolean supportsScreenControl() {
+        if (System.console() != null) return true;
+        return System.getenv("WT_SESSION") != null || System.getenv("ANSICON") != null
+                || System.getenv("ConEmuANSI") != null
+                || (System.getenv("TERM") != null && !System.getenv("TERM").equalsIgnoreCase("dumb"));
     }
 
     static Size detect(PrintStream output) {
@@ -87,17 +102,57 @@ final class TerminalLayout {
         return lines;
     }
 
+    static List<String> wrapIndented(String value, int width) {
+        int indentation = 0;
+        while (indentation < value.length() && Character.isWhitespace(value.charAt(indentation))) indentation++;
+        if (indentation == 0) return wrap(value, width);
+
+        int prefixWidth = Math.min(indentation, Math.max(0, width - 1));
+        String prefix = " ".repeat(prefixWidth);
+        int textWidth = Math.max(1, width - prefixWidth);
+        String text = value.substring(indentation);
+        List<String> lines = new ArrayList<>();
+        while (!text.isEmpty()) {
+            if (text.length() <= textWidth) {
+                lines.add(prefix + text);
+                break;
+            }
+            int breakAt = text.lastIndexOf(' ', textWidth);
+            if (breakAt <= 0) breakAt = textWidth;
+            lines.add(prefix + text.substring(0, breakAt));
+            text = text.substring(breakAt).stripLeading();
+        }
+        if (lines.isEmpty()) lines.add(prefix);
+        return lines;
+    }
+
     private static String frame(String text, int width, boolean center) {
         int padding = center ? Math.max(0, (width - text.length()) / 2) : 0;
         String inside = " ".repeat(padding) + text;
-        return "| " + inside + " ".repeat(Math.max(0, width - inside.length())) + " |";
+        return BORDER_STYLE.vertical() + " " + inside + " ".repeat(Math.max(0, width - inside.length()))
+                + " " + BORDER_STYLE.vertical();
     }
 
+    private static BorderStyle detectBorderStyle() {
+        Charset charset = System.console() == null ? Charset.defaultCharset() : System.console().charset();
+        boolean windowsTerminal = !isWindows() || System.getenv("WT_SESSION") != null;
+        String glyphs = "\u2501\u2503\u250f\u2513\u2517\u251b\u2523\u252b";
+        if (windowsTerminal && charset.newEncoder().canEncode(glyphs))
+            return new BorderStyle("\u2501", "\u2503", "\u250f", "\u2513", "\u2517", "\u251b", "\u2523", "\u252b");
+        return new BorderStyle("-", "|", "+", "+", "+", "+", "+", "+");
+    }
+
+    private record BorderStyle(String horizontal, String vertical, String topLeft, String topRight,
+                               String bottomLeft, String bottomRight, String leftIntersection,
+                               String rightIntersection) { }
+
     private static boolean isHeading(String text) {
-        return text.equals("ACCOUNTS") || text.equals("ACTIONS") || text.equals("MAIN MENU")
+        return text.equals("ACCOUNTS") || text.equals("ACTIONS") || text.equals("MAIN MENU") || text.equals("USAGE TRACKER")
+                || text.equals("CODEX") || text.equals("GEMINI - ANTIGRAVITY")
                 || text.equals("UPDATE AVAILABLE")
                 || text.equals("NAVIGATION") || text.equals("QUICK ACCESS")
-                || text.equals("CODEX LAUNCHER") || text.equals("VISUAL STUDIO CODE")
+                || text.equals("CODEX LAUNCHER") || text.equals("PLATFORM LAUNCHER")
+                || text.equals("GOOGLE ACCOUNTS") || text.equals("VISUAL STUDIO CODE")
                 || text.equals("ANDROID STUDIO");
     }
 

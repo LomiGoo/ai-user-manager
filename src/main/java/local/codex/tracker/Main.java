@@ -12,11 +12,11 @@ public final class Main {
     private Main() { }
     public static void main(String[] args) {
         if(Arrays.asList(args).contains("--help")||Arrays.asList(args).contains("-h")) {
-            System.out.println("CODEX USER MANAGER " + Version.current() + ": [1] Codex Usage Tracker, [2] Codex Launcher, [0] Exit");
+            System.out.println("AI USER MANAGER " + Version.current() + ": [1] Usage Tracker, [2] Platform Launcher, [0] Exit");
             return;
         }
         if(Arrays.asList(args).contains("--version")) {
-            System.out.println("CODEX USER MANAGER " + Version.current());
+            System.out.println("AI USER MANAGER " + Version.current());
             return;
         }
         // System.in is owned by the JVM/terminal. MenuInput reads it on a daemon thread,
@@ -28,7 +28,7 @@ public final class Main {
             manager.synchronize(AccountCatalog.defaults());
             new UserManagerCli(manager,scanner,System.out,releaseCheck).run();
         } catch(Exception e) {
-            System.err.println("Could not start Codex User Manager: "+e.getMessage());
+            System.err.println("Could not start AI User Manager: "+e.getMessage());
         } finally {
             ApplicationShutdown.finishAfterCleanup();
         }

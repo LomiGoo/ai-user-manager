@@ -11,6 +11,20 @@ final class TerminalMenu {
     private static final int MAX_WIDTH = 78;
     private TerminalMenu() { }
 
+    static void addOption(List<String> body, String number, String label) {
+        body.add(optionPrefix(number) + label);
+    }
+
+    static void addOption(List<String> body, String number, String label, String description) {
+        String prefix = optionPrefix(number);
+        body.add(prefix + label);
+        body.add(" ".repeat(prefix.length()) + description);
+    }
+
+    private static String optionPrefix(String number) {
+        return "[" + number + "]  ";
+    }
+
     static void render(PrintStream output, String title, List<String> body, String prompt) {
         TerminalLayout.Size size = TerminalLayout.detect(output);
         int available = size.width() > 0 ? Math.max(1, size.width() - 8) : MAX_WIDTH;
@@ -18,6 +32,8 @@ final class TerminalMenu {
         List<String> wrapped = new ArrayList<>();
         for (String line : body) {
             if (line.equals(DIVIDER)) wrapped.add(line);
+            else if (!line.isEmpty() && Character.isWhitespace(line.charAt(0)))
+                wrapped.addAll(TerminalLayout.wrapIndented(line, limit));
             else wrapped.addAll(TerminalLayout.wrap(line, limit));
         }
         int contentWidth = wrapped.stream().filter(line -> !line.equals(DIVIDER))

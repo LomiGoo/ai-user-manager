@@ -9,7 +9,7 @@ import java.io.PrintStream;
 import java.net.URI;
 import java.util.Scanner;
 
-/** Main navigation for Codex User Manager. */
+/** Main navigation for AI User Manager. */
 public final class UserManagerCli {
     private final MultiAccountManager accounts;
     private final MenuInput input;
@@ -46,7 +46,7 @@ public final class UserManagerCli {
             menu.add("");
             releaseCheck.update().ifPresent(info -> {
                 menu.add("UPDATE AVAILABLE");
-                menu.add("A newer version of CODEX USER MANAGER is available.");
+                menu.add("A newer version of AI USER MANAGER is available.");
                 menu.add("Installed version: " + info.installedVersion());
                 menu.add("Latest version: " + info.latestVersion());
                 menu.add("Visit GitHub Releases to download the latest version.");
@@ -54,29 +54,26 @@ public final class UserManagerCli {
             });
             menu.add("MAIN MENU");
             menu.add("");
-            menu.add("[1]  CODEX USAGE TRACKER");
-            menu.add("     Monitor usage, limits, and account statistics.");
+            TerminalMenu.addOption(menu, "1", "USAGE TRACKER", "Monitor Codex and Gemini Antigravity usage.");
             menu.add("");
-            menu.add("[2]  CODEX LAUNCHER");
-            menu.add("     Manage and launch your Codex user profiles.");
+            TerminalMenu.addOption(menu, "2", "PLATFORM LAUNCHER", "Launch Codex IDEs or Gemini Antigravity.");
             menu.add("");
             menu.add(TerminalMenu.DIVIDER);
             menu.add("");
             menu.add("QUICK ACCESS");
             menu.add("");
             if (releaseCheck.update().isPresent()) {
-                menu.add("[V]  View Release");
-                menu.add("     Open the latest release page to download the update.");
+                TerminalMenu.addOption(menu, "V", "View Release", "Open the latest release page to download the update.");
+                menu.add("");
             }
-            menu.add("[0]  Exit application");
-            menu.add("     Close Codex User Manager.");
-            TerminalMenu.render(output, "CODEX USER MANAGER", menu, "Select an option: ");
+            TerminalMenu.addOption(menu, "0", "Exit application");
+            TerminalMenu.render(output, "AI USER MANAGER", menu, "Select an option: ");
             String next = input.readLine();
             if (next == null) return;
             String choice = next.trim();
             output.println();
             if (choice.equals("0")) {
-                output.println("[OK] Exiting Codex User Manager.");
+                output.println("[OK] Exiting AI User Manager.");
                 return;
             }
             if (choice.equalsIgnoreCase("v") && releaseCheck.update().isPresent()) {
@@ -84,9 +81,9 @@ public final class UserManagerCli {
                 continue;
             }
             if (choice.equals("1")) {
-                new TrackerCli(accounts, input, output).runAsSubmenu();
+                new UsageTrackerCli(accounts, input, output).run();
             } else if (choice.equals("2")) {
-                new LauncherCli(accounts, input, output).run();
+                new PlatformLauncherCli(accounts, input, output).run();
             } else {
                 output.println("[WARN] Choose a listed option.");
             }

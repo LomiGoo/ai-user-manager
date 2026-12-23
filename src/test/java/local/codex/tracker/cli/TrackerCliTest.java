@@ -15,12 +15,87 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Scanner;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class TrackerCliTest {
     @TempDir Path temp;
+
+    @Test void combinedDashboardGroupsProviderRowsAndShowsRemainingQuota() {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (var manager = new MultiAccountManager()) {
+            var data = new AntigravityTrackerCli.Data(List.of(
+                    new AntigravityTrackerCli.Row("Google Account 1", "Not yet tracked", "N/A", "N/A"),
+                    new AntigravityTrackerCli.Row("Google Account 2 (saved)", "[##############] 100%",
+                            "December 30, 2026", "4:28 PM")), List.of());
+            new TrackerCli(manager, new MenuInput(new Scanner("0\n")), new PrintStream(bytes))
+                    .runCombined(() -> data);
+        }
+        String screen = bytes.toString(StandardCharsets.UTF_8);
+        assertTrue(screen.contains("AI USAGE TRACKER"), screen);
+        assertTrue(screen.contains("CODEX"), screen);
+        assertTrue(screen.contains("GEMINI - ANTIGRAVITY"), screen);
+        int codexStart = screen.indexOf("CODEX");
+        int geminiStart = screen.indexOf("GEMINI - ANTIGRAVITY");
+        assertTrue(codexStart < geminiStart, screen);
+        String codexSection = screen.substring(codexStart, geminiStart);
+        String geminiSection = screen.substring(geminiStart);
+        assertTrue(codexSection.contains("PLAN"), screen);
+        assertFalse(codexSection.contains("TIME"), screen);
+        assertFalse(geminiSection.contains("PLAN"), screen);
+        assertTrue(geminiSection.contains("TIME"), screen);
+        assertTrue(screen.contains("REMAINING"), screen);
+        assertTrue(screen.contains("Google Account 1"), screen);
+        assertTrue(screen.contains("Not yet tracked"), screen);
+        assertTrue(screen.contains("Google Account 2 (saved)"), screen);
+        assertTrue(screen.contains("[##############] 100%"), screen);
+        assertTrue(screen.contains("December 30, 2026"), screen);
+        assertTrue(screen.contains("4:28 PM"), screen);
+        assertTrue(screen.contains("[R]  Refresh All"), screen);
+        assertTrue(screen.contains("[0]  Back to Main Menu"), screen);
+        assertEquals(0, screen.lines().filter(line -> line.contains("  USAGE  ")).count(), screen);
+    }
+
+    @Test void refreshAllKeepsCodexRefreshRunningWhenGeminiRefreshFails() throws Exception {
+        var manager = new MultiAccountManager(new AppServerProcessManager(fakeServer()));
+        manager.addAll(List.of(new AccountConfiguration("Refresh Worker", temp.resolve(".codex-refresh-test"))));
+        try (var inputWriter = new PipedOutputStream(); var cliInput = new PipedInputStream(inputWriter)) {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            AtomicInteger geminiLoads = new AtomicInteger();
+            var initial = new AntigravityTrackerCli.Data(List.of(
+                    new AntigravityTrackerCli.Row("Google Account 1", "[##########----] 70%",
+                            "December 30, 2026", "4:28 PM")), List.of());
+            var refreshed = new AntigravityTrackerCli.Data(List.of(
+                    new AntigravityTrackerCli.Row("Google Account 1", "[##############] 100%",
+                            "January 2, 2027", "4:46 PM")), List.of());
+            Thread cliThread = new Thread(() -> new TrackerCli(manager, new Scanner(cliInput),
+                    new PrintStream(bytes)).runCombined(() -> {
+                int attempt = geminiLoads.incrementAndGet();
+                if (attempt == 1) return initial;
+                if (attempt == 2) return refreshed;
+                throw new IllegalStateException("simulated Gemini failure");
+            }));
+            cliThread.start();
+            assertTrue(await(bytes, "Google Account 1", 3_000), bytes.toString(StandardCharsets.UTF_8));
+            inputWriter.write("R\n".getBytes(StandardCharsets.UTF_8)); inputWriter.flush();
+            assertTrue(await(bytes, "January 2, 2027", 2_000), bytes.toString(StandardCharsets.UTF_8));
+            assertTrue(await(bytes, "[##------------] 15%", 3_000), bytes.toString(StandardCharsets.UTF_8));
+            inputWriter.write("R\n".getBytes(StandardCharsets.UTF_8)); inputWriter.flush();
+            assertTrue(await(bytes, "Gemini - Antigravity refresh failed", 2_000), bytes.toString(StandardCharsets.UTF_8));
+            assertTrue(await(bytes, "[#-------------] 10%", 3_000), bytes.toString(StandardCharsets.UTF_8));
+            assertEquals(3, geminiLoads.get());
+            assertTrue(bytes.toString(StandardCharsets.UTF_8).contains("[##########----] 70%"));
+            assertTrue(bytes.toString(StandardCharsets.UTF_8).contains("[##############] 100%"));
+            inputWriter.write("0\n".getBytes(StandardCharsets.UTF_8)); inputWriter.flush();
+            cliThread.join(2_000);
+            assertFalse(cliThread.isAlive());
+            inputWriter.close();
+        } finally {
+            manager.close();
+        }
+    }
 
     @Test void startupShowsLoadingImmediatelyAndUpdatesRowsAsAccountsFinish() throws Exception {
         try (InteractiveCli cli = launch(List.of(
@@ -186,7 +261,7 @@ class TrackerCliTest {
                     if ($accountPath -like '*fail-after-start' -and $rateReads -gt 1) {
                       [Console]::WriteLine((@{id=$m.id;error=@{code=-1;message='redacted fake error'}}|ConvertTo-Json -Compress)); continue
                     }
-                    $used = if ($worker) { 58 } else { 25 }
+                    $used = if ($worker) { 58 } elseif ($accountPath -like '*refresh-test' -and $rateReads -gt 2) { 90 } elseif ($accountPath -like '*refresh-test' -and $rateReads -gt 1) { 85 } else { 25 }
                     $r=@{rateLimits=@{limitId='codex';primary=@{usedPercent=$used;windowDurationMins=30;resetsAt=1893456000};secondary=$null};rateLimitsByLimitId=@{}}
                   } elseif ($m.method -eq 'account/usage/read') { $r=@{summary=@{lifetimeTokens=100;peakDailyTokens=50};dailyUsageBuckets=@()} }
                   else { $r=@{} }
